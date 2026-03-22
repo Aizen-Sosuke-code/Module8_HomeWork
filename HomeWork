@@ -1,0 +1,312 @@
+using System;
+using System.Collections.Generic;
+
+namespace Module08_Homework
+{
+    // =========================================================
+    // 1) DECORATOR — СУСЫНДАР МЕН ҚОСПАЛАР ЖҮЙЕСІ
+    // =========================================================
+
+    // Базовый интерфейс напитка
+    public interface IBeverage
+    {
+        string GetDescription();
+        double Cost();
+    }
+
+    // Базовые напитки
+    public class Espresso : IBeverage
+    {
+        public string GetDescription() => "Espresso";
+        public double Cost() => 800;
+    }
+
+    public class Tea : IBeverage
+    {
+        public string GetDescription() => "Tea";
+        public double Cost() => 600;
+    }
+
+    public class Latte : IBeverage
+    {
+        public string GetDescription() => "Latte";
+        public double Cost() => 1000;
+    }
+
+    public class Mocha : IBeverage
+    {
+        public string GetDescription() => "Mocha";
+        public double Cost() => 1200;
+    }
+
+    // Абстрактный декоратор
+    public abstract class BeverageDecorator : IBeverage
+    {
+        protected IBeverage beverage;
+
+        public BeverageDecorator(IBeverage beverage)
+        {
+            this.beverage = beverage;
+        }
+
+        public virtual string GetDescription()
+        {
+            return beverage.GetDescription();
+        }
+
+        public virtual double Cost()
+        {
+            return beverage.Cost();
+        }
+    }
+
+    // Конкретные декораторы (добавки)
+    public class Milk : BeverageDecorator
+    {
+        public Milk(IBeverage beverage) : base(beverage) { }
+
+        public override string GetDescription()
+        {
+            return beverage.GetDescription() + ", Milk";
+        }
+
+        public override double Cost()
+        {
+            return beverage.Cost() + 150;
+        }
+    }
+
+    public class Sugar : BeverageDecorator
+    {
+        public Sugar(IBeverage beverage) : base(beverage) { }
+
+        public override string GetDescription()
+        {
+            return beverage.GetDescription() + ", Sugar";
+        }
+
+        public override double Cost()
+        {
+            return beverage.Cost() + 50;
+        }
+    }
+
+    public class WhippedCream : BeverageDecorator
+    {
+        public WhippedCream(IBeverage beverage) : base(beverage) { }
+
+        public override string GetDescription()
+        {
+            return beverage.GetDescription() + ", Whipped Cream";
+        }
+
+        public override double Cost()
+        {
+            return beverage.Cost() + 200;
+        }
+    }
+
+    public class VanillaSyrup : BeverageDecorator
+    {
+        public VanillaSyrup(IBeverage beverage) : base(beverage) { }
+
+        public override string GetDescription()
+        {
+            return beverage.GetDescription() + ", Vanilla Syrup";
+        }
+
+        public override double Cost()
+        {
+            return beverage.Cost() + 180;
+        }
+    }
+
+    public class CaramelSyrup : BeverageDecorator
+    {
+        public CaramelSyrup(IBeverage beverage) : base(beverage) { }
+
+        public override string GetDescription()
+        {
+            return beverage.GetDescription() + ", Caramel Syrup";
+        }
+
+        public override double Cost()
+        {
+            return beverage.Cost() + 200;
+        }
+    }
+
+    public class Chocolate : BeverageDecorator
+    {
+        public Chocolate(IBeverage beverage) : base(beverage) { }
+
+        public override string GetDescription()
+        {
+            return beverage.GetDescription() + ", Chocolate";
+        }
+
+        public override double Cost()
+        {
+            return beverage.Cost() + 250;
+        }
+    }
+
+    // =========================================================
+    // 2) ADAPTER — ТӨЛЕМ ЖҮЙЕЛЕРІ
+    // =========================================================
+
+    // Целевой интерфейс системы магазина
+    public interface IPaymentProcessor
+    {
+        void ProcessPayment(double amount);
+    }
+
+    // Существующая система
+    public class PayPalPaymentProcessor : IPaymentProcessor
+    {
+        public void ProcessPayment(double amount)
+        {
+            Console.WriteLine($"PayPal: payment of {amount} KZT processed successfully.");
+        }
+    }
+
+    // Сторонняя система Stripe
+    public class StripePaymentService
+    {
+        public void MakeTransaction(double totalAmount)
+        {
+            Console.WriteLine($"Stripe: transaction for {totalAmount} KZT completed.");
+        }
+    }
+
+    // Адаптер для Stripe
+    public class StripePaymentAdapter : IPaymentProcessor
+    {
+        private readonly StripePaymentService stripeService;
+
+        public StripePaymentAdapter(StripePaymentService stripeService)
+        {
+            this.stripeService = stripeService;
+        }
+
+        public void ProcessPayment(double amount)
+        {
+            stripeService.MakeTransaction(amount);
+        }
+    }
+
+    // Еще одна сторонняя система
+    public class KaspiPaymentGateway
+    {
+        public void SendMoney(double value)
+        {
+            Console.WriteLine($"Kaspi: transfer of {value} KZT accepted.");
+        }
+    }
+
+    // Адаптер для Kaspi
+    public class KaspiPaymentAdapter : IPaymentProcessor
+    {
+        private readonly KaspiPaymentGateway kaspiGateway;
+
+        public KaspiPaymentAdapter(KaspiPaymentGateway kaspiGateway)
+        {
+            this.kaspiGateway = kaspiGateway;
+        }
+
+        public void ProcessPayment(double amount)
+        {
+            kaspiGateway.SendMoney(amount);
+        }
+    }
+
+    // =========================================================
+    // CLIENT CODE
+    // =========================================================
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+            Console.WriteLine("========== DECORATOR PATTERN ==========\n");
+
+            // 1-мысал
+            IBeverage order1 = new Espresso();
+            order1 = new Milk(order1);
+            order1 = new Sugar(order1);
+            order1 = new WhippedCream(order1);
+
+            Console.WriteLine("Order 1:");
+            Console.WriteLine("Description: " + order1.GetDescription());
+            Console.WriteLine("Total cost: " + order1.Cost() + " KZT");
+            Console.WriteLine();
+
+            // 2-мысал
+            IBeverage order2 = new Latte();
+            order2 = new VanillaSyrup(order2);
+            order2 = new CaramelSyrup(order2);
+
+            Console.WriteLine("Order 2:");
+            Console.WriteLine("Description: " + order2.GetDescription());
+            Console.WriteLine("Total cost: " + order2.Cost() + " KZT");
+            Console.WriteLine();
+
+            // 3-мысал
+            IBeverage order3 = new Mocha();
+            order3 = new Milk(order3);
+            order3 = new Chocolate(order3);
+            order3 = new WhippedCream(order3);
+            order3 = new Sugar(order3);
+
+            Console.WriteLine("Order 3:");
+            Console.WriteLine("Description: " + order3.GetDescription());
+            Console.WriteLine("Total cost: " + order3.Cost() + " KZT");
+            Console.WriteLine();
+
+            // 4-мысал
+            IBeverage order4 = new Tea();
+            order4 = new Sugar(order4);
+            order4 = new Lemon(order4);
+
+            Console.WriteLine("Order 4:");
+            Console.WriteLine("Description: " + order4.GetDescription());
+            Console.WriteLine("Total cost: " + order4.Cost() + " KZT");
+            Console.WriteLine();
+
+            Console.WriteLine("========== ADAPTER PATTERN ==========\n");
+
+            List<IPaymentProcessor> paymentProcessors = new List<IPaymentProcessor>
+            {
+                new PayPalPaymentProcessor(),
+                new StripePaymentAdapter(new StripePaymentService()),
+                new KaspiPaymentAdapter(new KaspiPaymentGateway())
+            };
+
+            double paymentAmount = 5500;
+
+            foreach (var processor in paymentProcessors)
+            {
+                processor.ProcessPayment(paymentAmount);
+            }
+
+            Console.WriteLine("\nAll tests completed successfully.");
+        }
+    }
+
+    // Дополнительная добавка для чая
+    public class Lemon : BeverageDecorator
+    {
+        public Lemon(IBeverage beverage) : base(beverage) { }
+
+        public override string GetDescription()
+        {
+            return beverage.GetDescription() + ", Lemon";
+        }
+
+        public override double Cost()
+        {
+            return beverage.Cost() + 100;
+        }
+    }
+}
